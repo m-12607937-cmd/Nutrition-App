@@ -1,0 +1,533 @@
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daily Nutrition App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #loading-screen {
+            background: #0b1120;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease;
+        }
+        #loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #1e2a3a;
+            border-top: 5px solid #4fc3f7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .loading-text {
+            color: #8a9bb5;
+            margin-top: 20px;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .app-card {
+            background: #162033;
+            max-width: 540px;
+            width: 100%;
+            border-radius: 32px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            color: #e8edf5;
+            display: none;
+        }
+        .app-card.active {
+            display: block;
+        }
+
+        .gender-section h1 {
+            font-size: 26px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .gender-section p {
+            text-align: center;
+            color: #8a9bb5;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+        .gender-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .gender-btn {
+            background: #1e2a3a;
+            border: 2px solid #2a3a4e;
+            border-radius: 20px;
+            padding: 30px 35px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 18px;
+            font-weight: 600;
+            color: #e8edf5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+        }
+        .gender-btn:hover {
+            background: #253544;
+            border-color: #4fc3f7;
+            transform: scale(1.03);
+        }
+        .gender-btn .emoji {
+            font-size: 40px;
+        }
+
+        .allergy-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #1e2a3a;
+            border-radius: 16px;
+        }
+        .allergy-section h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        .allergy-section p {
+            color: #8a9bb5;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .allergy-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .allergy-btn {
+            background: #2a3a4e;
+            border: 2px solid transparent;
+            color: #8a9bb5;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+        .allergy-btn:hover {
+            background: #253544;
+        }
+        .allergy-btn.selected {
+            border-color: #4fc3f7;
+            background: #253544;
+            color: #e8edf5;
+        }
+        .allergy-submit {
+            background: #4fc3f7;
+            color: #0b1120;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 14px;
+            transition: 0.3s;
+        }
+        .allergy-submit:hover {
+            background: #81d4fa;
+        }
+
+        .checkin-section h2 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        .checkin-section .sub {
+            color: #8a9bb5;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .checkin-card {
+            background: #1e2a3a;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+        }
+        .checkin-card .label {
+            font-size: 13px;
+            color: #8a9bb5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .checkin-card .value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .checkin-btn {
+            background: #4fc3f7;
+            color: #0b1120;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .checkin-btn:hover {
+            background: #81d4fa;
+            transform: scale(1.01);
+        }
+        .checkin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .meals-section {
+            margin-top: 24px;
+        }
+        .meals-section h3 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        .meal-time-label {
+            color: #8a9bb5;
+            font-size: 13px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .meal-time-label .time-badge {
+            background: #2a3a4e;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            color: #8a9bb5;
+        }
+        .meal-time-label .time-badge.active {
+            background: #4fc3f7;
+            color: #0b1120;
+        }
+        .meal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .meal-card {
+            background: #1e2a3a;
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .meal-card:hover:not(.locked) {
+            border-color: #4fc3f7;
+            transform: translateY(-3px);
+        }
+        .meal-card.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .meal-card .food-emoji {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .meal-card .meal-name {
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .meal-card .meal-cal {
+            font-size: 12px;
+            color: #8a9bb5;
+        }
+        .meal-card .meal-tag {
+            display: inline-block;
+            background: #2a3a4e;
+            padding: 1px 10px;
+            border-radius: 30px;
+            font-size: 10px;
+            margin-top: 4px;
+            color: #8a9bb5;
+        }
+        .meal-card .lock-icon {
+            font-size: 14px;
+            margin-top: 4px;
+            display: block;
+        }
+        .meal-card.selected {
+            border-color: #4fc3f7;
+            background: #253544;
+        }
+
+        .total-calories {
+            background: #1e2a3a;
+            border-radius: 14px;
+            padding: 14px 20px;
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-calories .label {
+            color: #8a9bb5;
+            font-size: 14px;
+        }
+        .total-calories .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #4fc3f7;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 1px solid #2a3a4e;
+            color: #8a9bb5;
+            padding: 10px;
+            border-radius: 12px;
+            width: 100%;
+            margin-top: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background: #1e2a3a;
+            color: #e8edf5;
+        }
+
+        .day-indicator {
+            text-align: center;
+            color: #8a9bb5;
+            font-size: 14px;
+            margin-bottom: 16px;
+            background: #1e2a3a;
+            padding: 6px;
+            border-radius: 30px;
+        }
+
+        @media (max-width: 480px) {
+            .gender-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            .gender-btn {
+                width: 100%;
+                min-width: unset;
+                flex-direction: row;
+                justify-content: center;
+                padding: 18px;
+            }
+            .meal-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 8px;
+            }
+            .meal-card .food-emoji {
+                font-size: 28px;
+            }
+            .meal-card .meal-name {
+                font-size: 11px;
+            }
+            .allergy-options {
+                gap: 6px;
+            }
+            .allergy-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">LOADING YOUR NUTRITION</div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-card" id="app">
+
+        <!-- GENDER SELECTION -->
+        <div id="gender-section" class="gender-section">
+            <h1>👋 Welcome!</h1>
+            <p>Select your gender to get personalized meals</p>
+            <div class="gender-buttons">
+                <button class="gender-btn" onclick="selectGender('male')">
+                    <span class="emoji">👨</span> Male
+                </button>
+                <button class="gender-btn" onclick="selectGender('female')">
+                    <span class="emoji">👩</span> Female
+                </button>
+            </div>
+
+            <!-- ALLERGY QUESTION -->
+            <div class="allergy-section" id="allergy-section" style="display:none;">
+                <h3>🌿 Any allergies?</h3>
+                <p>Select all that apply (tap to toggle)</p>
+                <div class="allergy-options">
+                    <button class="allergy-btn" onclick="toggleAllergy(this)">🥜 Nuts</button>
+                    <button class="allergy-btn" onclick="toggleAllergy(this)">🥛 Dairy</button>
+                    <button class="allergy-btn" onclick="toggleAllergy(this)">🌾 Gluten</button>
+                    <button class="allergy-btn" onclick="toggleAllergy(this)">🦐 Shellfish</button>
+                    <button class="allergy-btn" onclick="toggleAllergy(this)">🥚 Eggs</button>
+                    <button class="allergy-btn" onclick="toggleAllergy(this)">🌱 Soy</button>
+                    <button class="allergy-btn" onclick="toggleAllergy(this)">🐟 Fish</button>
+                    <button class="allergy-btn" onclick="toggleAllergy(this)">None</button>
+                </div>
+                <button class="allergy-submit" onclick="submitAllergies()">✅ Continue</button>
+            </div>
+        </div>
+
+        <!-- CHECK-IN + MEALS -->
+        <div id="main-section" style="display: none;">
+            <div class="checkin-section">
+                <h2>📅 Daily Check-In</h2>
+                <p class="sub" id="greeting">Good morning! Let's track your nutrition.</p>
+
+                <div class="checkin-card">
+                    <div class="label">Today's Check-In</div>
+                    <div class="value" id="checkin-status">❌ Not checked in</div>
+                </div>
+
+                <button class="checkin-btn" id="checkin-btn" onclick="doCheckIn()">
+                    ✅ Check In Now
+                </button>
+            </div>
+
+            <!-- MEALS -->
+            <div class="meals-section">
+                <h3>🍽️ Today's Meals</h3>
+                <div class="day-indicator" id="day-indicator">Day 1 of your journey!</div>
+
+                <div id="meal-container"></div>
+
+                <div class="total-calories">
+                    <span class="label">🔥 Total Daily Calories</span>
+                    <span class="value" id="total-calories">0</span>
+                </div>
+
+                <button class="back-btn" onclick="goBack()">← Change Gender</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ----- MASSIVE FOOD DATABASE (no repeats unless necessary) -----
+        const FOOD_DB = {
+            breakfast: [
+                { name: 'Egg White Omelette', emoji: '🍳', cal: 320, tag: 'High Protein' },
+                { name: 'Protein Pancakes', emoji: '🥞', cal: 380, tag: 'Carbs + Protein' },
+                { name: 'Greek Yogurt Parfait', emoji: '🥣', cal: 290, tag: 'Probiotic' },
+                { name: 'Avocado Toast', emoji: '🥑', cal: 310, tag: 'Healthy Fats' },
+                { name: 'Berry Smoothie Bowl', emoji: '🍓', cal: 280, tag: 'Antioxidants' },
+                { name: 'Scrambled Eggs & Toast', emoji: '🍞', cal: 350, tag: 'Classic' },
+                { name: 'Oatmeal with Berries', emoji: '🥣', cal: 300, tag: 'Fiber Rich' },
+                { name: 'Breakfast Burrito', emoji: '🌯', cal: 420, tag: 'Hearty' },
+                { name: 'Fruit & Nut Bowl', emoji: '🍌', cal: 270, tag: 'Energy' },
+                { name: 'Whole Grain Toast & Eggs', emoji: '🍳', cal: 330, tag: 'Balanced' },
+                { name: 'Chia Seed Pudding', emoji: '🥣', cal: 260, tag: 'Superfood' },
+                { name: 'Breakfast Quesadilla', emoji: '🧀', cal: 380, tag: 'Protein' },
+                { name: 'Peanut Butter Banana Toast', emoji: '🍌', cal: 320, tag: 'Energy' },
+                { name: 'Egg & Veggie Scramble', emoji: '🍳', cal: 340, tag: 'Protein' },
+                { name: 'Granola & Yogurt', emoji: '🥣', cal: 290, tag: 'Crunchy' },
+                { name: 'Coconut Oatmeal', emoji: '🥥', cal: 310, tag: 'Vegan' },
+                { name: 'Bacon & Egg Muffin', emoji: '🥓', cal: 390, tag: 'Classic' },
+                { name: 'Fresh Fruit Salad', emoji: '🍉', cal: 240, tag: 'Refreshing' },
+                { name: 'French Toast & Berries', emoji: '🍞', cal: 350, tag: 'Sweet' },
+                { name: 'Mango Smoothie Bowl', emoji: '🥭', cal: 260, tag: 'Tropical' },
+                { name: 'Cottage Cheese & Peach', emoji: '🍑', cal: 220, tag: 'Protein' },
+                { name: 'Whole Grain Pancakes', emoji: '🥞', cal: 300, tag: 'Carbs' },
+                { name: 'Acai Bowl', emoji: '🥣', cal: 250, tag: 'Superfood' },
+                { name: 'Banana Oat Pancakes', emoji: '🥞', cal: 280, tag: 'Healthy' },
+                { name: 'Almond Butter Toast', emoji: '🍞', cal: 260, tag: 'Healthy Fats' },
+                { name: 'Mixed Berry Oatmeal', emoji: '🥣', cal: 240, tag: 'Antioxidants' },
+                { name: 'Egg & Spinach Muffin', emoji: '🧁', cal: 230, tag: 'Protein' },
+                { name: 'Cinnamon Oatmeal', emoji: '🥣', cal: 250, tag: 'Spiced' },
+                { name: 'Breakfast Fruit Plate', emoji: '🍉', cal: 210, tag: 'Refreshing' },
+                { name: 'Egg & Cheese Sandwich', emoji: '🥪', cal: 290, tag: 'Classic' }
+            ],
+            lunch: [
+                { name: 'Grilled Chicken Salad', emoji: '🥗', cal: 450, tag: 'Lean Protein' },
+                { name: 'Turkey & Avocado Wrap', emoji: '🌯', cal: 480, tag: 'Healthy Fats' },
+                { name: 'Quinoa & Veggie Bowl', emoji: '🥬', cal: 420, tag: 'Plant Protein' },
+                { name: 'Tuna Salad Sandwich', emoji: '🥪', cal: 430, tag: 'Omega-3' },
+                { name: 'Chicken & Rice Bowl', emoji: '🍚', cal: 470, tag: 'Balanced' },
+                { name: 'Caprese Salad', emoji: '🧀', cal: 360, tag: 'Light' },
+                { name: 'Mediterranean Bowl', emoji: '🥙', cal: 440, tag: 'Healthy' },
+                { name: 'Chicken Caesar Wrap', emoji: '🥬', cal: 460, tag: 'Classic' },
+                { name: 'Lentil Soup & Bread', emoji: '🍲', cal: 390, tag: 'Plant Protein' },
+                { name: 'Spinach & Feta Salad', emoji: '🥗', cal: 370, tag: 'Light' },
+                { name: 'Turkey & Swiss Sandwich', emoji: '🥪', cal: 440, tag: 'Classic' },
+                { name: 'Veggie Sushi Roll', emoji: '🍣', cal: 400, tag: 'Low Cal' },
+                { name: 'Chicken & Quinoa Salad', emoji: '🥗', cal: 430, tag: 'Superfood' },
+                { name: 'Hummus & Veggie Wrap', emoji: '🌯', cal: 380, tag: 'Plant Based' },
+                { name: 'Tomato Soup & Grilled Cheese', emoji: '🧀', cal: 460, tag: 'Comfort' },
+                { name: 'Shrimp & Avocado Salad', emoji: '🥑', cal: 410, tag: 'Seafood' },
+                { name: 'Chicken Teriyaki Bowl', emoji: '🍚', cal: 480, tag: 'Asian' },
+                { name: 'Falafel & Pita', emoji: '🧆', cal: 400, tag: 'Plant Protein' },
+                { name: 'Cobb Salad', emoji: '🥗', cal: 450, tag: 'Classic' },
+                { name: 'Chicken Fajita Wrap', emoji: '🌯', cal: 470, tag: 'Mexican' },
+                { name: 'Mushroom Risotto', emoji: '🍚', cal: 420, tag: 'Creamy' },
+                { name: 'Mediterranean Salad', emoji: '🥗', cal: 320, tag: 'Healthy' },
+                { name: 'Black Bean Wrap', emoji: '🌯', cal: 330, tag: 'Plant Protein' },
+                { name: 'Caprese Sandwich', emoji: '🥪', cal: 310, tag: 'Italian' },
+                { name: 'Egg Salad Sandwich', emoji: '🥪', cal: 320, tag: 'Classic' },
+                { name: 'Cucumber & Cream Cheese', emoji: '🥒', cal: 280, tag: 'Light' },
+                { name: 'Tuna Salad & Cracker', emoji: '🐟', cal: 300, tag: 'Omega-3' },
+                { name: 'Roasted Veggie Bowl', emoji: '🥬', cal: 320, tag: 'Plant Based' },
+                { name: 'Chicken & Mango Salad', emoji: '🥗', cal: 340, tag: 'Tropical' },
+                { name: 'Vegetable Soup & Bread', emoji: '🍲', cal: 290, tag: 'Comfort' }
+            ],
+            dinner: [
+                { name: 'Steak & Sweet Potato', emoji: '🥩', cal: 620, tag: 'Iron Rich' },
+                { name: 'Salmon & Asparagus', emoji: '🐟', cal: 550, tag: 'Omega-3' },
+                { name: 'Chicken Pasta Primavera', emoji: '🍝', cal: 590, tag: 'Carbs' },
+                { name: 'Grilled Fish Tacos', emoji: '🌮', cal: 520, tag: 'Flavorful' },
+                { name: 'Beef Stir-Fry', emoji: '🥘', cal: 580, tag: 'High Protein' },
+                { name: 'Stuffed Bell Peppers', emoji: '🫑', cal: 460, tag: 'Veggie Packed' },
+                { name: 'Roast Chicken & Veggies', emoji: '🍗', cal: 560, tag: 'Comfort Food' },
+                { name: 'Shrimp Scampi Pasta', emoji: '🍤', cal: 540, tag: 'Seafood' },
+                { name: 'Veggie Burger & Fries', emoji: '🍔', cal: 510, tag: 'Plant Based' },
+                { name: 'Pork Tenderloin & Mash', emoji: '🥩', cal: 590, tag: 'Hearty' },
+                { name: 'Baked Cod & Rice', emoji: '🐟', cal: 500, tag: 'Light' },
+                { name: 'Pasta & Meatballs', emoji: '🍝', cal: 620
